@@ -31,7 +31,7 @@
         <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2819" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Kiota.Util" Version="11.0.224" />
+        <PackageReference Include="Soenneker.Kiota.Util" Version="11.0.226" />
         <PackageReference Include="Soenneker.OpenApi.Fixer" Version="11.0.475" />
     </ItemGroup>
     <ItemGroup>
