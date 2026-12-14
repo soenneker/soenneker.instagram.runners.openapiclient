@@ -46,36 +46,33 @@ internal static class InstagramPublishingProfile
         ["IGComment DELETE"] = Published()
     };
 
-    internal static void AdjustSpecifications(IDictionary<string, string> specifications)
+    internal static void AdjustSpecifications(IDictionary<string, JsonNode> specifications)
     {
         foreach ((string name, string[] names) in Fields)
         {
-            var node = JsonNode.Parse(specifications[name])!.AsObject();
+            var node = specifications[name].AsObject();
             var fields = node["fields"]!.AsArray();
             for (int i = fields.Count - 1; i >= 0; i--)
                 if (!names.Contains(fields[i]!["name"]!.GetValue<string>(), StringComparer.Ordinal)) fields.RemoveAt(i);
-            specifications[name] = node.ToJsonString();
         }
-        specifications["PublishingResult"] = """{"fields":[{"name":"id","type":"string"},{"name":"post_id","type":"string"},{"name":"success","type":"bool"}]}""";
+        specifications["PublishingResult"] = JsonNode.Parse("""{"fields":[{"name":"id","type":"string"},{"name":"post_id","type":"string"},{"name":"success","type":"bool"}]}""")!;
         var rootFields = new JsonArray();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (string name in Nodes)
         {
-            if (!specifications.TryGetValue(name, out string? json)) continue;
-            foreach (JsonNode? field in JsonNode.Parse(json)!["fields"]!.AsArray())
+            if (!specifications.TryGetValue(name, out JsonNode? node)) continue;
+            foreach (JsonNode? field in node["fields"]!.AsArray())
                 if (seen.Add(field!["name"]!.GetValue<string>())) rootFields.Add(field.DeepClone());
         }
-        specifications["PublishingNode"] = new JsonObject { ["fields"] = rootFields }.ToJsonString();
-        specifications["IGContainer"] = """{"fields":[{"name":"id","type":"string"},{"name":"status_code","type":"string"},{"name":"status","type":"string"}],"apis":[{"name":"#get","method":"GET","return":"IGContainer","params":[]}]}""";
+        specifications["IGContainer"] = JsonNode.Parse("""{"fields":[{"name":"id","type":"string"},{"name":"status_code","type":"string"},{"name":"status","type":"string"}],"apis":[{"name":"#get","method":"GET","return":"IGContainer","params":[]}]}""")!;
         rootFields.Add((System.Text.Json.Nodes.JsonNode?)new JsonObject { ["name"] = "status_code", ["type"] = "string" });
         rootFields.Add((System.Text.Json.Nodes.JsonNode?)new JsonObject { ["name"] = "status", ["type"] = "string" });
-        specifications["PublishingNode"] = new JsonObject { ["fields"] = rootFields.DeepClone() }.ToJsonString();
-        var user = JsonNode.Parse(specifications["IGUser"])!.AsObject();
+        specifications["PublishingNode"] = new JsonObject { ["fields"] = rootFields };
+        var user = specifications["IGUser"].AsObject();
         foreach (JsonObject api in user["apis"]!.AsArray().Cast<JsonObject>())
             if (api["endpoint"]?.GetValue<string>() == "media_publish")
                 foreach (JsonObject parameter in api["params"]!.AsArray().Cast<JsonObject>())
                     if (parameter["name"]!.GetValue<string>() == "creation_id") parameter["type"] = "string";
-        specifications["IGUser"] = user.ToJsonString();
     }
 
     private static JsonObject Published() => new() { ["$ref"] = "#/components/schemas/PublishingResult" };
