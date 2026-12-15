@@ -49,7 +49,7 @@ public sealed class Program
     /// </summary>
     public static IHostBuilder CreateHostBuilder(string[] args)
     {
-        DeployEnvironment envEnum = DeployEnvironment.FromName(_environment ?? throw new System.InvalidOperationException("ASPNETCORE_ENVIRONMENT is not set"));
+        DeployEnvironment envEnum = DeployEnvironment.FromName(_environment);
 
         LoggerConfigurationExtension.BuildBootstrapLoggerAndSetGloballySync(envEnum);
 
