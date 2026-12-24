@@ -32,7 +32,7 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Soenneker.Kiota.Util" Version="11.0.253" />
-        <PackageReference Include="Soenneker.OpenApi.Fixer" Version="11.0.519" />
+        <PackageReference Include="Soenneker.OpenApi.Fixer" Version="11.0.521" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Instagram.Runners.OpenApiClient.Tests" />
